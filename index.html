@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>6.0 Power Stroke top end</title>
+<meta name="description" content="Interactive 3D model of a Ford 6.0L Power Stroke diesel, built to the measurements in its service manual. Spin, pinch to zoom and tap about 40 parts to see what each does, how it fails, torque values and manual pages. Take parts off to look inside, such as under the valve covers. A Repairs tab walks through jobs such as the EGR valve, oil cooler and turbo. Also animated coolant, oil, air and exhaust paths, a narrated EGR loop, a stock versus EGR-deleted comparison and an EGR valve cutaway.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600&family=Barlow:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--stage:#0f3a44;--stage2:#0a2a32;--on:#f2f7f6;--hot:#ff5a36;
+--bg:light-dark(#ffffff,#11191b);--ink:light-dark(#142124,#e9f0ef);--soft:light-dark(#4d5d60,#a5b5b7);--line:light-dark(#d5dcdb,#2b3a3d);--field:light-dark(#e6efed,#1c2a2d);--red:light-dark(#c7300d,#ff7e5f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+h1,h2,h3{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:600;line-height:1.08;margin:0}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;min-height:44px}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--stage2);color:var(--on);padding:8px 16px 0;flex:none}
+header h1{font-size:25px}
+nav{display:flex;gap:4px;margin:2px -8px 0;overflow-x:auto;scrollbar-width:none}
+nav button{flex:1 0 auto;padding:0 10px;font-weight:500;color:#b9cfd1;border-bottom:3px solid transparent;white-space:nowrap}
+nav button[aria-pressed=true]{color:#fff;border-color:var(--hot)}
+</style>
+<header>
+<h1>6.0 Power Stroke top end</h1>
+<nav aria-label="Views">
+<button id="t-parts" aria-pressed="true">Parts</button><button id="t-tear" aria-pressed="false">Repairs</button><button id="t-flow" aria-pressed="false">Flow</button><button id="t-loop" aria-pressed="false">EGR loop</button><button id="t-valve" aria-pressed="false">Valve</button>
+</nav>
+</header>
+<style>
+main{flex:1;display:flex;flex-direction:column;min-height:0}
+#stage{position:relative;flex:0 0 54%;background:radial-gradient(circle at 50% 42%,#1d5966,var(--stage) 55%,var(--stage2));overflow:hidden;touch-action:none}
+body.full #stage{flex-basis:100%}body.full #panel{display:none}
+#stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#wait{position:absolute;inset:0;display:grid;place-content:center;text-align:center;color:var(--on);padding:24px}
+#labels button{position:absolute;left:0;top:0;min-height:22px;padding:0 2px;background:none;color:#fff;font-size:14px;line-height:22px;font-weight:600;white-space:nowrap;text-shadow:0 0 3px #04161b,0 0 3px #04161b,0 1px 2px #04161b,0 0 7px #04161b}
+body.nolab #labels,body.nolab #lead .ld{display:none}
+#labels button.on{color:#ff9a7d}
+#labels button::after{content:"";position:absolute;inset:-8px -6px}
+#lead{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.tools{position:absolute;right:8px;bottom:8px;display:flex;flex-direction:column;gap:6px}
+.off{position:absolute;left:8px;top:8px;display:flex;gap:6px}.off button{background:#06191e80;color:#fff;border-radius:6px;padding:0 14px;font-weight:600}.off #b-off{background:var(--hot);color:#1c0903}.off [hidden]{display:none}.row:empty{display:none}
+.views{position:absolute;left:8px;bottom:8px;display:flex;gap:6px}
+.tools button,.views button{background:#06191e80;text-shadow:0 1px 2px #000;color:#fff;border-radius:6px;min-width:44px;padding:0 10px;font-weight:500;font-size:14px}
+.tools button{font-size:20px;padding:0}
+.tools button[aria-pressed=true]{background:var(--hot);color:#1c0903}
+.tools #b-lab[aria-pressed=true]{background:#06191e80;color:#fff}.tools #b-lab[aria-pressed=false]{color:#ffffff70;text-decoration:line-through}
+.tools svg{display:block;margin:auto}
+#cut{position:absolute;inset:0;width:100%;height:100%;display:none}
+body.valve #cut{display:block}body.valve #gl,body.valve .tools,body.valve .views,body.valve #labels,body.valve #lead{display:none}
+#cap,#play{display:none}
+body.loop #cap{display:block;position:absolute;left:0;right:0;top:0;padding:10px 16px 12px;background:#06191ed9;color:#fff;pointer-events:none}
+#cap ol{display:flex;gap:3px;list-style:none;margin:0 0 7px;padding:0}#cap li{flex:1;height:4px;border-radius:2px;background:#ffffff38;overflow:hidden}#cap li i{display:block;height:100%;width:0;background:var(--hot)}
+#cap b{font:600 21px/1.1 "Barlow Condensed","Arial Narrow",sans-serif;display:block}#cap p{margin:2px 0 0;font-size:15px;line-height:1.35;max-width:62ch}
+#cap .pr{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 9px;align-items:center;font-size:13px;margin-top:6px;max-width:420px}#cap .pr i{display:block;height:8px;border-radius:4px}
+body.loop #play{display:flex;gap:6px;position:absolute;left:8px;bottom:8px}#play button{background:#06191ecc;color:#fff;border-radius:6px;min-width:48px;font-weight:600}#play #p-go{background:var(--hot);color:#1c0903;min-width:92px}
+body.loop .views,body.loop #b-xray{display:none}
+#tags b{position:absolute;display:none;padding:3px 10px;background:#fff;color:#142124;font-size:15px;font-weight:600;border-radius:4px;pointer-events:none}#tags b+b{background:var(--hot);color:#1c0903}#tags i{position:absolute;display:none;background:#fff}
+.seg{display:flex;background:var(--field);border-radius:8px;padding:4px;margin:0 0 16px}.seg button{flex:1;border-radius:6px;font-weight:600}.seg button[aria-pressed=true]{background:var(--hot);color:#1c0903}
+#panel .pick[aria-current=true] b{color:var(--red)}#panel .sc{padding:0;border-top:1px solid var(--line)}
+#panel{flex:1;overflow-y:auto;padding:16px 16px 40px;-webkit-overflow-scrolling:touch}
+@media(max-width:899px){body.loop:not(.full) #stage{flex-basis:73%}}
+@media(min-width:900px){main{flex-direction:row}#stage{flex:1 1 60%}#panel{flex:0 0 420px;padding:24px 24px 48px}body.full #stage{flex-basis:100%}}
+#panel h2{font-size:30px;margin-bottom:6px}
+#panel h3{font-size:21px;margin:20px 0 4px}
+#panel p{margin:0 0 10px;max-width:66ch}
+#panel ul,#panel ol{margin:0 0 10px;padding-left:20px}#panel li{margin-bottom:5px}
+.where{color:var(--soft)}
+.pick{display:block;width:100%;text-align:left;padding:11px 0;border-top:1px solid var(--line)}
+.pick b{font:600 21px/1.15 "Barlow Condensed","Arial Narrow",sans-serif;display:block}
+.pick span{color:var(--soft);display:block}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 12px}
+.chips button,.btn{background:var(--field);border-radius:6px;padding:0 13px;font-weight:500}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.btn.go{background:var(--hot);color:#1c0903;font-weight:600}
+.row{display:flex;gap:8px;margin:0 0 14px}.row .btn{flex:1}.btn:disabled{opacity:.4;cursor:default}
+.tq{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 14px;margin:0 0 12px}
+.tq>*{padding:7px 0;border-top:1px solid var(--line)}.tq b{white-space:nowrap}
+.warn{background:light-dark(#ffe3da,#46200f);padding:11px 13px;border-radius:6px}
+.fine{font-size:14px;color:var(--soft)}
+.bar{height:12px;background:var(--field);border-radius:6px;overflow:hidden;margin:2px 0 10px}.bar i{display:block;height:100%;background:var(--hot)}
+.kv{display:flex;justify-content:space-between;gap:12px}
+input[type=range]{width:100%;height:44px;accent-color:var(--hot);margin:0}
+a{color:var(--red)}
+</style>
+<main>
+<section id="stage" aria-label="3D engine model. Every part is also listed as a button in the panel.">
+<div id="wait">Loading the engine…</div>
+<div id="gl"></div>
+<svg id="lead"></svg><div id="labels"></div>
+<svg id="cut" viewBox="0 0 400 372" role="img" aria-label="Cutaway of the EGR valve in the intake manifold"></svg>
+<div id="tags"><b>Stock</b><b>EGR deleted</b><i></i></div><div id="cap"></div><div id="play"><button id="p-back" aria-label="Previous scene">‹</button><button id="p-go">Pause</button><button id="p-next" aria-label="Next scene">›</button></div>
+<div class="off"><button id="b-off" hidden>Take it off</button><button id="b-all" hidden>Put all back</button></div>
+<div class="views"><button id="v-top">Top</button><button id="v-front">Front</button><button id="v-pass">Pass.</button><button id="v-drv">Driver</button></div>
+<div class="tools">
+<button id="b-full" aria-pressed="false" aria-label="Full screen engine"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8V3h5M12 3h5v5M17 12v5h-5M8 17H3v-5"/></svg></button>
+<button id="b-xray" aria-pressed="false" aria-label="See-through"><svg width="22" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M1.500 10c4-7 15-7 19 0-4 7-15 7-19 0z"/><circle cx="11" cy="10" r="3"/></svg></button>
+<button id="b-lab" aria-pressed="true" aria-label="Show part names" style="font-size:16px;font-weight:600">Aa</button>
+<button id="b-in" aria-label="Zoom in">+</button><button id="b-out" aria-label="Zoom out">−</button>
+</div>
+</section>
+<section id="panel" aria-live="polite">
+<h2>Tap a part or pick one</h2>
+<p>Drag to spin, pinch to zoom, two fingers to slide.</p>
+</section>
+</main>
+
+<script src="data.js"></script>
+<script>
+const SC=()=>S.show==='del'?DEL:SCENES;
+const $=i=>document.getElementById(i),li=a=>'<ul>'+a.map(x=>'<li>'+x+'</li>').join('')+'</ul>',tq=a=>'<div class="tq">'+a.map(r=>`<span>${r[0]}</span><b>${r[1]}</b>`).join('')+'</div>';
+const S={mode:'parts',sel:null,xray:false,op:null,step:0,flow:'coolant',cas:'cruise',cmd:55,act:55,show:'stock',sc:0,play:false,end:false,off:new Set(),lift:null};
+/* taken-off parts: the ones he removed plus whatever is bolted to them */
+const goneSet=()=>{const g=new Set(S.off);for(const k of S.off)for(const q of WITH[k]||[])g.add(q);return g};
+let liftT=0;
+function takeOff(k){const was=goneSet();for(let q=k;q;q=GATE[q])if(!was.has(q))S.off.add(q);S.sel=k;S.lift=calm?null:[...goneSet()].filter(q=>!was.has(q));clearTimeout(liftT);mode('parts');if(S.lift)liftT=setTimeout(()=>{S.lift=null;if(S.mode==='parts'&&E)E.apply(false)},900)}
+function putBack(k){S.lift=null;if(k)for(const q of[...S.off])if(q===k||(WITH[q]||[]).includes(k))S.off.delete(q);if(!k){S.off.clear();S.sel=null}mode('parts')}
+function offUI(){const b=$('b-off'),a=$('b-all'),p=S.mode==='parts',g=goneSet();b.hidden=!(p&&S.sel&&!FIXED.includes(S.sel));a.hidden=!(p&&S.off.size);if(!b.hidden)b.textContent=g.has(S.sel)?'Put it back':'Take it off'}
+let E=null; // 3D engine, set below when WebGL works
+
+/* community box: finds its own GitHub project when it runs on github.io */
+const REPO=/\.github\.io$/.test(location.hostname)?`https://github.com/${location.hostname.split('.')[0]}/${location.pathname.split('/')[1]||location.hostname}`:'';
+const helpBox=()=>`<h3>Help make this better</h3><p>This is a community project. If you’ve been inside a 6.0 and something here is wrong or missing, fix it or tell us.</p>`+(REPO?`<p><a href="${REPO}/issues/new/choose">Report a mistake</a><br><a href="${REPO}/edit/main/data.js">Fix the words or a torque value yourself</a><br><a href="${REPO}/blob/main/CONTRIBUTING.md">How to help</a></p>`:'')+(CREDITS.length?`<p>Thanks to: ${CREDITS.join(', ')}.</p>`:'');
+function panel(){
+ const p=$('panel');let h='';
+ if(S.mode==='parts'&&!S.sel){
+  h=(S.off.size?`<h2>Taken off</h2><p>Tap one to put it back.</p><div class="chips">${[...S.off].map(k=>`<button data-put="${k}">${PARTS[k].n}</button>`).join('')}</div><div class="row"><button class="btn" data-put="">Put everything back</button></div>`:'')+
+  `<h2>Tap a part or pick one</h2><p>Drag to spin, pinch to zoom, two fingers to slide. Tap a part, then <b>Take it off</b> to see what’s under it.</p>`+
+  ['oilcooler','egrcooler','egrvalve','intake'].map(k=>`<button class="pick" data-k="${k}"><b>${PARTS[k].n}</b><span>${PARTS[k].main}</span></button>`).join('')+
+  ORDER.map(([t,a])=>`<h3>${t}</h3><div class="chips">${a.map(k=>`<button data-k="${k}">${PARTS[k].n}</button>`).join('')}</div>`).join('')+
+  helpBox()+`<h3>What this model is built from</h3><p>The Ford 2005 Super Duty 6.0L workshop manual and the International VT365 service manual (EGES295-2, 2004–2006), which covers the same engine. Bore, stroke, head thickness and bank angle are the printed numbers. The intake outline, its 16 bolts and the EGR valve position are traced from Ford’s plan drawing. The rest is placed by eye from the manual’s photos, so use it to find and understand parts, not to measure them.</p>
+  <p>Page numbers are PDF pages in the 708-page file this was built from. That file combines both manuals, so your copy may be numbered differently.</p>
+  <p class="fine">Torque values are the manual’s. The oil cooler temperature test and common-failure notes come from repair sources outside it: <a href="https://www.dieselhub.com/service/6.0-power-stroke-egr-valve.html">EGR valve service</a>, <a href="https://www.drivingline.com/articles/60l-power-stroke-problems-part-2-egr/">EGR problems</a>, <a href="https://www.ford-trucks.com/ford-manuals/2003.25-6.0L%20CoffeeTableBook.pdf">Ford 6.0L guide</a>.</p>`;
+ }else if(S.mode==='parts'){
+  const d=PARTS[S.sel];
+  const g=goneSet(),off=g.has(S.sel),un=(UNDER[S.sel]||[]).filter(k=>!g.has(k)),wi=(WITH[S.sel]||[]).filter(k=>PARTS[k]);
+  h=`<div class="row"><button class="btn" data-back="1">All parts</button>${FIXED.includes(S.sel)?'':off?`<button class="btn go" data-put="${S.sel}">Put it back</button>`:`<button class="btn go" data-take="${S.sel}">Take it off</button>`}</div>`+
+  (off?`<h2>${d.n}: off</h2>`+(un.length?`<p>Now you can see:</p><div class="chips">${un.map(k=>`<button data-k="${k}">${PARTS[k].n}</button>`).join('')}</div>`:'')+(S.off.has(S.sel)&&wi.length?`<p class="fine">Also came off, because it’s attached or in the way: ${wi.map(k=>PARTS[k].n).join(', ')}.</p>`:''):'')+
+  `<div class="row">${d.op?`<button class="btn" data-op="${d.op}">Repair steps</button>`:''}${d.inside?`<button class="btn" data-k="${d.inside}">See inside</button>`:''}${d.link?'<button class="btn" data-valve="1">See inside</button>':''}</div>${off?'<h3>About this part</h3>':`<h2>${d.n}</h2>`}<p class="where">${d.where}</p><p>${d.does}</p>`+
+  (d.fails?`<h3>How it fails</h3>${li(d.fails)}`:'')+(d.check?`<h3>How to check it</h3>${li(d.check)}`:'')+(d.job?`<h3>Working on it</h3>${li(d.job)}`:'')+(d.tq?`<h3>Torque</h3>${tq(d.tq)}`:'')+
+  `<p class="fine">Manual page ${d.pg}${d.pn?`. Ford base part number ${d.pn}`:''}.</p>`;
+ }else if(S.mode==='tear'&&!S.op){
+  h=`<h2>Pick a repair</h2><p>The model takes itself apart as you go.</p>`+Object.keys(OPS).map(k=>`<button class="pick" data-op="${k}"><b>${OPS[k].n}</b><span>${OPS[k].s}</span></button>`).join('')+`<p class="fine" style="margin-top:14px">Steps and torque values are from the service manual, shortened. Volunteers work on this page, so check every step and torque value in your own manual before you turn a wrench.</p>`;
+ }else if(S.mode==='tear'){
+  const o=OPS[S.op],s=o.steps[S.step],n=o.steps.length;
+  const secs=[];o.steps.forEach((q,i)=>{if(q.p&&(!secs.length||secs.at(-1)[0]!==q.p))secs.push([q.p,i])});
+  h=(secs.length?`<div class="chips">${secs.map(([t,i])=>`<button data-go="${i}" aria-pressed="${t===s.p}">${t}</button>`).join('')}</div>`:'')+`<div class="row"><button class="btn" data-step="-1" ${S.step?'':'disabled'}>Back</button><button class="btn go" data-step="1" ${S.step<n-1?'':'disabled'}>Next</button></div>
+  <input type="range" id="r-step" min="0" max="${n-1}" value="${S.step}" aria-label="Repair step"><p class="where">${o.n}, step ${S.step+1} of ${n}</p><h2>${s.t}</h2>${s.d.length?li(s.d):''}`+(s.plan?`<h3>Has to come off</h3>${li(s.off)}<h3>Can stay on</h3>${li(s.stay)}<p class="fine">Parts that come off are orange on the engine. This follows Ford’s in-truck steps for taking the intake off.</p>`:'')+(s.n?`<p class="fine">${s.n}</p>`:'')+(o.hid&&!S.step?`<p class="fine">Hidden so you can see: ${o.out.filter(k=>PARTS[k]).map(k=>PARTS[k].n).join(', ')}. The manual’s steps for this job don’t call for taking them off, but they may be tight to work around.</p>`:'')+
+  (s.tq?`<h3>Torque</h3>${tq(s.tq)}`:'')+(S.step===0&&/topend|ipr|oilcooler|egrcooler|intake/.test(S.op)?`<p class="warn">The FICM makes 48 volts for the injectors. Keep both batteries disconnected.</p>`:'')+
+  (o.end&&S.step===n-1?`<h3>Torque going back together</h3>${tq(o.end)}`:'')+`<p class="fine">Manual page ${s.pg}.</p><div class="row"><button class="btn" data-ops="1">All repairs</button></div>`;
+ }else if(S.mode==='loop'){
+  const list=`<h3>Jump to a scene</h3>`+SC().map((s,i)=>`<button class="pick sc" data-sc="${i}" aria-current="${i===S.sc}"><b>${s.t}</b></button>`).join('');
+  h=`<div class="seg"><button data-show="stock" aria-pressed="${S.show==='stock'}">Stock</button><button data-show="del" aria-pressed="${S.show==='del'}">EGR deleted</button></div>`;
+  if(S.show==='del')h+=`<h2>What changes with the EGR deleted</h2><h3>What gets better</h3>${li(['No EGR cooler, so it can’t crack and send coolant into the cylinders.','No exhaust in the intake, so no new soot and nothing to stick the EGR valve.','No exhaust heat going into the coolant at the EGR cooler.'])}
+  <h3>What stays the same</h3>${li(['The oil cooler still plugs. If yours is plugged now, it will be plugged after.','Old sludge stays in the manifold until someone cleans it out.','Crankcase oil vapor still goes in ahead of the turbo.','Weak head gaskets are still weak.'])}
+  <h3>What gets worse</h3>${li(['The burn runs hotter and makes more NOx.','The engine is louder, since Ford also used EGR to quiet it.','2005 and later trucks usually set P0401 and turn the check-engine light on, because the computer sees no EGR flow.'])}${list}
+  <p class="fine">Kits differ. Some keep the EGR valve as a plug and some use a plate, and coolant hoses run different ways. This shows the common setup, slowed way down. A deleted truck isn’t legal on public roads. Sources: <a href="https://www.ford-trucks.com/ford-manuals/2003.25-6.0L%20CoffeeTableBook.pdf">Ford 6.0L guide</a>, <a href="https://www.powerstroke.org/threads/no-egr-cooler.1049050/">coolant reroute</a>, <a href="https://dpfexhaust.com/blogs/news/what-are-the-pros-and-cons-of-deleting-6-0l-powerstrokes-egr">pros and cons from a kit seller</a>.</p>`;
+  else h+=`<h2>Does it really breathe its own exhaust?</h2><p>Yes, some of it, and on purpose. Only part of the exhaust loops back, and only while the EGR valve is open. The rest goes out the tailpipe.</p>
+  `+list+
+  `<h3>Why Ford did it</h3><p>Exhaust has little oxygen left in it. Mixing some in makes the burn cooler, which cuts NOx, the smog gas diesels make.</p>
+  <h3>How exhaust gets into a boosted intake</h3><p>Gas only moves from high pressure to low. The computer opens the valve on steady throttle when exhaust back pressure is higher than boost. The turbo’s vanes help by closing down and raising that back pressure.</p>
+  <h3>What goes wrong</h3>${li(['Soot sticks the valve open, so it breathes exhaust when it shouldn’t. That means smoke, rough idle and low power.','Soot and oil build up in the manifold and choke the ports.','If the EGR cooler cracks, coolant rides the same path into the cylinders.'])}
+  <p class="fine">Slowed way down so you can follow it. Stream sizes and pressure bars show the idea, not measured amounts. Sources: <a href="https://www.ford-trucks.com/ford-manuals/2003.25-6.0L%20CoffeeTableBook.pdf">Ford 6.0L guide</a>, <a href="https://www.dieselhub.com/service/6.0-power-stroke-egr-valve.html">EGR valve service</a>.</p>`;
+ }else if(S.mode==='flow'){
+  const f=FLOWS[S.flow];
+  h=`<div class="chips">`+Object.keys(FLOWS).map(k=>`<button data-flow="${k}" aria-pressed="${k===S.flow}">${FLOWS[k].n}</button>`).join('')+`</div><h2>${f.n} path</h2><ol>${f.s.map(x=>`<li>${x}</li>`).join('')}</ol><p class="warn">${f.w}</p><p class="fine">Manual page ${f.pg}.</p>`;
+ }else{
+  const c=CASES[S.cas];
+  h=`<label for="r-egr" class="kv"><span>What the computer asks for</span><b id="o-cmd"></b></label><input type="range" id="r-egr" min="0" max="100" value="${S.cmd}">
+  <div class="kv"><span>Where the valve really is</span><b id="o-act"></b></div><div class="bar"><i id="b-act"></i></div>
+  <div class="kv"><span>Position sensor reads about</span><b id="o-volt"></b></div>
+  <h3>Try a situation</h3><div class="chips">`+Object.keys(CASES).map(k=>`<button data-case="${k}" aria-pressed="${k===S.cas}">${CASES[k].n}</button>`).join('')+`</div><p id="o-txt">${c?c.d:'Slide it and watch both valves move together. They share one shaft.'}</p>
+  <h3>How it works</h3><p>Two valves on one shaft cover the top and bottom of a passage full of cooled exhaust. An electric motor on top moves the shaft and both open at once. A sensor on top tells the computer how far it moved.</p>
+  <h3>Checking the sensor</h3>`+tq([['Valve closed','0.6–1.2 V'],['Valve open','4.0–4.52 V']])+`<p>Below 0.30 V sets P0405, above 4.90 V sets P0406 (manual page 12).</p>
+  <p class="fine">Simplified cutaway. The slider shows how far the valve is open, not the scan tool’s duty cycle.</p>`;
+ }
+ p.innerHTML=h;offUI();if(S.mode==='valve')valve();
+}
+function mode(m){S.mode=m;for(const k of['parts','tear','flow','loop','valve'])$('t-'+k).setAttribute('aria-pressed',k===m);
+ document.body.classList.toggle('valve',m==='valve');document.body.classList.toggle('loop',m==='loop');if(m!=='loop')S.play=false;$('panel').scrollTop=0;panel();if(E)E.apply(true);if(m==='valve')spin()}
+/* scene captions and play controls; the 3D side calls showScene() when one ends */
+function showScene(i,quiet){S.sc=Math.max(0,Math.min(SC().length-1,i));S.end=false;const s=SC()[S.sc];
+ $('cap').innerHTML='<ol>'+SC().map((_,k)=>`<li><i style="width:${k<S.sc?100:0}%"></i></li>`).join('')+`</ol><b>${s.t}</b><p>${s.d}</p>`+(s.pr?`<div class="pr"><span>Exhaust pressure</span><i style="width:${s.pr[0]}%;background:#ff7a55"></i><span>Boost</span><i style="width:${s.pr[1]}%;background:#fff"></i></div>`:'');
+ for(const b of document.querySelectorAll('.sc'))b.setAttribute('aria-current',+b.dataset.sc===S.sc);
+ playUI();if(E){E.seek(0);if(!quiet)E.apply(true)}}
+function playUI(){$('p-go').textContent=S.end?'Replay':S.play?'Pause':'Play'}
+function pick(k){S.mode='parts';S.sel=k;mode('parts')}
+$('panel').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.take)takeOff(d.take);else if(d.put!=null)putBack(d.put);else if(d.show){S.show=d.show;S.play=!calm;showScene(0,true);mode('loop')}else if(d.sc){S.play=true;showScene(+d.sc)}else if(d.k)pick(d.k);else if(d.back)pick(null);else if(d.valve)mode('valve');
+ else if(d.op){S.op=d.op;S.step=0;mode('tear')}else if(d.ops){S.op=null;mode('tear')}
+ else if(d.go){S.step=+d.go;mode('tear')}
+ else if(d.step){S.step=Math.max(0,Math.min(OPS[S.op].steps.length-1,S.step+ +d.step));mode('tear')}
+ else if(d.flow){S.flow=d.flow;mode('flow')}
+ else if(d.case){S.cas=d.case;const c=CASES[d.case];S.cmd=c.cmd;S.act=c.act??c.cmd;panel();spin()}});
+$('panel').addEventListener('input',e=>{
+ if(e.target.id==='r-step'){const v=+e.target.value;if(v!==S.step){S.step=v;const t=$('panel').scrollTop;panel();$('panel').scrollTop=t;$('r-step').focus();E&&E.apply(true)}}
+ if(e.target.id==='r-egr'){S.cmd=+e.target.value;const c=CASES[S.cas];
+  if(!c||c.act==null){S.act=S.cmd;S.cas='';for(const b of document.querySelectorAll('[data-case]'))b.setAttribute('aria-pressed',false);$('o-txt').textContent=S.cmd?'Both valves lift off together. They share one shaft.':'Shut. Exhaust waits in the passage and only clean boost goes through.'}
+  valve()}});
+for(const k of['parts','tear','flow','loop','valve'])$('t-'+k).onclick=()=>{if(k==='parts')S.sel=null;if(k==='tear'&&S.mode==='tear')S.op=null;if(k==='loop'){S.play=!calm;showScene(0,true)}mode(k)};
+$('p-go').onclick=()=>{if(S.end){S.play=true;showScene(0)}else{S.play=!S.play;playUI();E&&E.kick()}};$('p-back').onclick=()=>showScene(S.sc-1);$('p-next').onclick=()=>showScene(S.sc+1);
+$('b-off').onclick=()=>goneSet().has(S.sel)?putBack(S.sel):takeOff(S.sel);$('b-all').onclick=()=>putBack('');
+$('b-full').onclick=()=>{const f=document.body.classList.toggle('full');$('b-full').setAttribute('aria-pressed',f)};
+$('b-lab').onclick=()=>$('b-lab').setAttribute('aria-pressed',!document.body.classList.toggle('nolab'));
+$('b-xray').onclick=()=>{S.xray=!S.xray;$('b-xray').setAttribute('aria-pressed',S.xray);E&&E.apply(false)};
+
+/* ---------- EGR valve cutaway ---------- */
+$('cut').innerHTML=`<defs><linearGradient id="al" x2="0" y2="1"><stop stop-color="#c9d2d2"/><stop offset="1" stop-color="#8d9a9b"/></linearGradient><linearGradient id="st" x2="1"><stop stop-color="#7f8a8c"/><stop offset=".4" stop-color="#f1f5f5"/><stop offset="1" stop-color="#6c7779"/></linearGradient><linearGradient id="bk" x2="1"><stop stop-color="#1b2224"/><stop offset=".35" stop-color="#4a5558"/><stop offset="1" stop-color="#12181a"/></linearGradient></defs>
+<path d="M0 108H400V366H0z" fill="url(#al)"/><path d="M0 126H400V348H0z" fill="#17464f"/>
+<path d="M0 194H262q10 0 10 10v76q0 10-10 10H0z" fill="url(#al)"/><path d="M0 208H258V276H0z" fill="#5a2417"/>
+<path d="M172 193h56v16h-56zM172 275h56v16h-56z" fill="#5a2417"/>
+<path d="M160 108h80v18h-80z" fill="#6f7c7e"/>
+<path d="M132 92h136v16H132z" fill="url(#st)"/><path d="M140 82h16v10h-16zM244 82h16v10h-16z" fill="#dfe6e6"/>
+<rect x="160" y="22" width="80" height="70" rx="7" fill="url(#bk)"/><rect x="240" y="34" width="34" height="24" rx="4" fill="#2b3437"/>
+<rect x="164" y="113" width="72" height="4" fill="#111"/><rect x="164" y="120" width="72" height="4" fill="#111"/>
+<g id="dots"></g>
+<g id="shaft"><rect x="195.500" y="98" width="9" height="206" fill="url(#st)"/><path d="M168 209h64l-9 9h-46z" fill="url(#st)" stroke="#3a4547"/><path d="M168 291h64l-9 9h-46z" fill="url(#st)" stroke="#3a4547"/></g>
+<g font-family="Barlow,system-ui,sans-serif" font-size="14" font-weight="600" fill="#fff"><text x="152" y="50" text-anchor="end">Motor and</text><text x="152" y="67" text-anchor="end">position sensor</text><text x="282" y="51">Plug</text><text x="276" y="102">Two M6 bolts</text>
+<text x="8" y="247">Cooled exhaust</text><text x="392" y="236" text-anchor="end">Boost air</text><text x="392" y="253" text-anchor="end">from elbow</text><text x="8" y="146">To cylinders</text><text x="8" y="342">To cylinders</text></g>`;
+/* streams in the cutaway: a colored band with arrows riding along it */
+const LANES=[{d:'M404 160H-4',c:'#eef7f8',k:'#1f7f99',w:13},{d:'M404 317H-4',c:'#eef7f8',k:'#1f7f99',w:13},
+{d:'M112 242H142Q153 242 155 230Q157 214 171 212Q184 210 184 198V191Q184 178 170 178H-4',c:'#ff8a4d',k:'#8f2606',w:13,ex:1},{d:'M112 242H176Q186 242 186 256V285Q186 302 168 302H-4',c:'#ff8a4d',k:'#8f2606',w:13,ex:1}];
+$('dots').innerHTML='<rect id="pool" x="0" y="210" width="257" height="64" fill="#ff6a35"/>'+LANES.map((l,i)=>`<g id="ln${i}"><path d="${l.d}" fill="none" stroke="${l.c}" stroke-width="${l.w}" stroke-linejoin="round"/>${Array.from({length:l.ex?9:12},()=>`<path d="M-7-5L1 0L-7 5L-3 5L6 0L-3-5z" fill="${l.k}"/>`).join('')}</g>`).join('');
+LANES.forEach((l,i)=>{const q=$('ln'+i).children;l.p=q[0];l.a=[...q].slice(1);l.L=l.p.getTotalLength();l.ph=0});let pool=0;
+function valve(){const a=S.act/100;$('shaft').setAttribute('transform',`translate(0 ${a*20})`);
+ if(!$('o-cmd'))return;const w=v=>v<3?'Closed':v+'% open';$('o-cmd').textContent=w(S.cmd);$('o-act').textContent=w(S.act);$('b-act').style.width=S.act+'%';$('o-volt').textContent=(.9+3.36*a).toFixed(1)+' V'}
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;let vt=0,vr=0;
+function dotsAt(dt){const a=S.act/100;pool+=dt;$('pool').setAttribute('opacity',(a<.03?.62+.2*Math.sin(pool*4):.4).toFixed(2));
+ LANES.forEach((l,i)=>{const g=$('ln'+i);g.style.display=l.ex&&a<.03?'none':'';l.ph=(l.ph+dt*(l.ex?35+60*a:85)/l.L)%1;if(l.ex)l.p.setAttribute('stroke-width',(6+9*a).toFixed(1));
+  l.a.forEach((e,n)=>{const u=(n/l.a.length+l.ph)%1*l.L,p=l.p.getPointAtLength(u),q=l.p.getPointAtLength(Math.min(l.L,u+1)),o=l.p.getPointAtLength(Math.max(0,u-1));e.setAttribute('transform',`translate(${p.x.toFixed(1)} ${p.y.toFixed(1)}) rotate(${(Math.atan2(q.y-o.y,q.x-o.x)*57.2958).toFixed(1)}) scale(${l.ex?(.5+.45*a).toFixed(2):1})`)})})}
+function spin(){cancelAnimationFrame(vr);vt=performance.now();dotsAt(0);if(calm)return;const f=t=>{if(S.mode!=='valve')return;dotsAt(Math.min(.05,(t-vt)/1000));vt=t;vr=requestAnimationFrame(f)};vr=requestAnimationFrame(f)}
+panel();
+</script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/environments/RoomEnvironment.js"></script>
+<script src="engine.js"></script>
+</body>
+</html>

@@ -1,0 +1,21 @@
+name: Report a mistake or something missing
+description: Wrong torque, wrong step, part in the wrong place, anything
+body:
+  - type: input
+    id: part
+    attributes: {label: "Which part or repair?"}
+    validations: {required: true}
+  - type: textarea
+    id: wrong
+    attributes: {label: "What's wrong, and what should it be?"}
+    validations: {required: true}
+  - type: input
+    id: year
+    attributes: {label: Your truck's year}
+  - type: input
+    id: source
+    attributes: {label: "How do you know? (manual and page number, or hands-on experience)"}
+    validations: {required: true}
+  - type: textarea
+    id: photo
+    attributes: {label: "Photo you took, if you have one"}
